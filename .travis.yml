@@ -19,8 +19,6 @@ before_deploy:
   - carthage build --archive --platform iOS
 after_success:
   - bash <(curl -s https://codecov.io/bash)
-notifications:
-  slack: applivery:KX1jJ5dWdGbw0xXOXImfKgSD#ci
 deploy:
   provider: releases
   api_key:
