@@ -191,7 +191,7 @@ public class AppliverySDK: NSObject, AppliveryService {
         self.loginService = loginService
         self.app = app
         self.environments = environments
-        self.logLevel = .info
+        self.logLevel = .error
         self.palette = Palette()
         self.textLiterals = TextLiterals()
         self.globalConfig.palette = self.palette

@@ -35,7 +35,7 @@ class GlobalConfig {
 	var appToken: String       = ""
 	var appId: String          = ""
 	var feedbackEnabled        = true
-	var logLevel: LogLevel     = .info
+	var logLevel: LogLevel     = .error
 	var palette                = Palette()
 	var textLiterals           = TextLiterals()
 	var app: AppProtocol 	   = App()
