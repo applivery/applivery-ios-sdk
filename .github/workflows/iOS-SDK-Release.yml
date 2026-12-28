@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15
     
     # Only run the job if the name of the source branch begins with 'release/'
-    if: startsWith(github.head_ref, 'release/')
+    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/')
 
     steps:
     
@@ -55,13 +55,6 @@ jobs:
             git tag -a $VERSION_TAG -m "Release version $VERSION_TAG"
             git push origin $VERSION_TAG
        
-      - name: Publish to CocoaPod register
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          pod lib lint --allow-warnings
-          pod trunk push --allow-warnings
-        
       - name: ⚙️ Set script permissions
         run: chmod +x exclude/build_xcframework.sh
 
@@ -70,14 +63,14 @@ jobs:
 
       - name: 📦 Compress XCFramework
         run: |
-            zip -r -X xcframework.zip xcframeworks/Applivery.xcframework
+            zip -r -X xcframeworks.zip xcframeworks/Applivery.xcframework
             
       - name: 📦 Find XCFramework zip
         id: find_zip
         run: |
-          ZIP_FILE=$(find . -name "xcframework.zip" | head -n 1)
+          ZIP_FILE=$(find . -name "xcframeworks.zip" | head -n 1)
           if [[ -z "$ZIP_FILE" ]]; then
-            echo "::error:: XCFramework.zip not found"
+            echo "::error:: xcframeworks.zip not found"
             exit 1
           fi
           echo "$ZIP_FILE"
@@ -101,6 +94,6 @@ jobs:
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: ${{ steps.find_zip.outputs.zip_path }}
-          asset_name: ${{ steps.find_zip.outputs.zip_path }}
+          asset_name: xcframeworks.zip
           asset_content_type: application/zip
 
