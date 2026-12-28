@@ -9,10 +9,11 @@ import Testing
 @testable import Applivery
 
 // Helper to wait for a condition or timeout
-func waitUntil(timeout: TimeInterval = 20.0, interval: TimeInterval = 0.01, _ condition: @escaping () -> Bool) {
+@MainActor
+func waitUntil(timeout: TimeInterval = 20.0, interval: TimeInterval = 0.01, _ condition: () -> Bool) async {
     let start = Date()
     while !condition() && Date().timeIntervalSince(start) < timeout {
-        RunLoop.main.run(until: Date().addingTimeInterval(interval))
+        try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
     }
 }
 
@@ -136,7 +137,7 @@ struct UpdateServiceTests {
         // WHEN
         updateService.checkUpdate(for: forceUpdateConfig, forceUpdate: true)
         // Wait until the async force update is called or timeout
-        waitUntil { appMock.spyForceUpdateCalled }
+        await waitUntil { appMock.spyForceUpdateCalled }
         // THEN
         #expect(appMock.spyForceUpdateCalled == true)
     }
@@ -175,8 +176,7 @@ struct UpdateServiceTests {
         configService.currentConfigResponse = forceUpdateConfig
         // WHEN
         updateService.checkUpdate(for: forceUpdateConfig, forceUpdate: true)
-        // Wait until the async force update is called or timeout
-        waitUntil { appMock.spyForceUpdateCalled }
+        await MainActor.run {}
         // THEN
         #expect(appMock.spyForceUpdateCalled == false)
     }
@@ -215,8 +215,7 @@ struct UpdateServiceTests {
         configService.currentConfigResponse = forceUpdateConfig
         // WHEN
         updateService.checkUpdate(for: forceUpdateConfig, forceUpdate: true)
-        // Wait until the async force update is called or timeout
-        waitUntil { appMock.spyForceUpdateCalled }
+        await MainActor.run {}
         // THEN
         #expect(appMock.spyForceUpdateCalled == false)
     }
@@ -256,7 +255,7 @@ struct UpdateServiceTests {
         // WHEN
         updateService.checkUpdate(for: otaConfig, forceUpdate: false)
         // Wait until the async force update is called or timeout
-        waitUntil { appMock.spyOtaAlert.called }
+        await waitUntil { appMock.spyOtaAlert.called }
         // THEN
         #expect(appMock.spyOtaAlert.called == true)
     }
@@ -296,11 +295,9 @@ struct UpdateServiceTests {
         // WHEN
         updateService.checkUpdate(for: otaConfig, forceUpdate: false)
         // Wait until the async force update is called or timeout
-        waitUntil { appMock.spyForceUpdateCalled }
+        await waitUntil { appMock.spyForceUpdateCalled }
         // THEN
-        DispatchQueue.main.async {
-            #expect(appMock.spyForceUpdateCalled == true)
-        }
+        #expect(appMock.spyForceUpdateCalled == true)
     }
 
     @Test func testCheckOtaUpdateNotNeeded() async throws {
@@ -337,10 +334,9 @@ struct UpdateServiceTests {
         configService.currentConfigResponse = otaConfig
         // WHEN
         updateService.checkUpdate(for: otaConfig, forceUpdate: false)
+        await MainActor.run {}
         // THEN
-        DispatchQueue.main.async {
-            #expect(appMock.spyOtaAlert.called == false)
-        }
+        #expect(appMock.spyOtaAlert.called == false)
     }
 }
 

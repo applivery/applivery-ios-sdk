@@ -37,9 +37,7 @@ struct LoginServiceTests {
         loginRepository.shouldSucceed = true
         let loginData = LoginData(provider: "provider", payload: .init(user: "test@applivery.com", password: "pass"))
         await loginService.login(loginData: loginData)
-        DispatchQueue.main.async {
-            #expect(sessionPersister.didSaveUserName)
-        }
+        #expect(sessionPersister.didSaveUserName)
     }
 
     @Test
@@ -102,11 +100,9 @@ struct LoginServiceTests {
         downloadService.stubbedURL = "https://applivery.com/app.ipa"
         var downloadCalled = false
         loginService.requestAuthorization(onResult: { _ in downloadCalled = true })
-        waitUntil { downloadService.downloadURLCalled && downloadCalled }
-        DispatchQueue.main.async {
-            #expect(downloadService.downloadURLCalled)
-            #expect(downloadCalled)
-        }
+        await waitUntil { downloadService.downloadURLCalled && downloadCalled }
+        #expect(downloadService.downloadURLCalled)
+        #expect(downloadCalled)
     }
 
     @Test
@@ -136,11 +132,9 @@ struct LoginServiceTests {
         try? keychain.remove(for: "com.applivery.test")
         var result: UpdateResult?
         loginService.requestAuthorization { r in result = r }
-        waitUntil { result != nil }
-        DispatchQueue.main.async {
-            #expect(result?.type == .error)
-            #expect(result?.error == .authRequired)
-        }
+        await waitUntil { result != nil }
+        #expect(result?.type == .error)
+        #expect(result?.error == .authRequired)
     }
 
     @Test
@@ -170,11 +164,9 @@ struct LoginServiceTests {
         app.stubDeviceAvailableSpace = 1000
         var result: UpdateResult?
         loginService.download { r in result = r }
-        waitUntil { result != nil }
-        DispatchQueue.main.async {
-            #expect(result?.type == .error)
-            #expect(result?.error == .noDiskSpaceAvailable)
-        }
+        await waitUntil { result != nil }
+        #expect(result?.type == .error)
+        #expect(result?.error == .noDiskSpaceAvailable)
     }
 
     @Test
@@ -207,11 +199,9 @@ struct LoginServiceTests {
         downloadService.stubbedURL = "https://applivery.com/app.ipa"
         var result: UpdateResult?
         loginService.download { r in result = r }
-        waitUntil { result != nil && downloadService.downloadURLCalled }
-        DispatchQueue.main.async {
-            #expect(result?.type == .success)
-            #expect(downloadService.downloadURLCalled)
-        }
+        await waitUntil { result != nil && downloadService.downloadURLCalled }
+        #expect(result?.type == .success)
+        #expect(downloadService.downloadURLCalled)
     }
 
     @Test(arguments: ["", " ", "invalid", "user@", "@applivery.com", "user@applivery", "us er@applivery.com"])
