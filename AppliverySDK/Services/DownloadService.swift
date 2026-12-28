@@ -31,7 +31,7 @@ final class DownloadService: DownloadServiceProtocol {
             logInfo("Requesting download token for build \(buildId).")
             let endpoint: AppliveryEndpoint = .download(buildId)
             let accessToken: DownloadToken = try await client.fetch(endpoint: endpoint)
-            logInfo("Download token received.")
+            logInfo("Download token received: \(accessToken.data.token.masked)")
             return accessToken
         } catch {
             logError(error as NSError)

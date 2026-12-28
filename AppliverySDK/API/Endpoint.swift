@@ -53,6 +53,7 @@ extension Endpoint {
 
 extension URLRequest {
     func debug() {
+        guard GlobalConfig.shared.logLevel >= .info else { return }
         var safeHeaders = [String: String]()
         let secureKeys: Set<String> = ["Authorization", "x-installation-token", "x-sdk-auth-token"]
         
@@ -70,7 +71,7 @@ extension URLRequest {
                 - METHOD: \(self.httpMethod ?? "")
                 - URL: \(String(describing: self.url))
                 - HEADERS: \(safeHeaders)
-                - BODY: \(String(data: self.httpBody ?? Data(), encoding: .utf8) ?? "")
+                - BODY: \((self.httpBody ?? Data()).maskedLog)
                 """)
     }
 }

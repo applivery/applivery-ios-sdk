@@ -163,7 +163,7 @@ final class LoginService: LoginServiceProtocol {
 private extension LoginService {
     @MainActor
     func store(accessToken: AccessToken, userName: String) {
-        logInfo("Fetched new access token: \(accessToken.token ?? "NO TOKEN")")
+        logInfo("Fetched new access token: \(accessToken.token?.masked ?? "NO TOKEN")")
         if let token = accessToken.token {
             do {
                 try keychain.store(token, for: app.bundleId())
