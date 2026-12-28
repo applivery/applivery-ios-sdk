@@ -17,7 +17,14 @@ class LoginRepositoryMock: LoginRepositoryProtocol {
         if shouldSucceed { return AccessToken(token: "token") }
         throw APIError.statusCode(500)
     }
-    func bind(user: User) async throws -> CustomLogin { fatalError() }
+    var boundEmails: [String] = []
+    func bind(user: User) async throws -> CustomLogin {
+        boundEmails.append(user.email)
+        return CustomLogin(
+            status: true,
+            data: .init(bearer: "token", member: .init(id: "id", email: user.email, firstName: nil, lastName: nil))
+        )
+    }
     func getRedirctURL() async throws -> URL? { return URL(string: "https://applivery.com") }
     func unbindUser() {}
 }

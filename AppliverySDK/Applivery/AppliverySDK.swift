@@ -235,7 +235,7 @@ public class AppliverySDK: NSObject, AppliveryService {
     @objc public func bindUser(email: String, firstName: String? = nil, lastName: String? = nil, tags: [String]? = nil, onComplete: (() -> Void)? = nil) {
         let compactedTags = tags?.compactMap(removeEmpty) // Example: ["", "aaa", ""] -> ["aaa"]
         let user = User(
-            email: email,
+            email: email.trimmingCharacters(in: .whitespacesAndNewlines),
             firstName: firstName,
             lastName: lastName,
             tags: compactedTags

@@ -13,7 +13,11 @@ struct User: Encodable {
 	let firstName: String?
 	let lastName: String?
 	let tags: [String]?
-	
+
+	var hasValidEmail: Bool {
+		email.range(of: #"^[^@\s]+@[^@\s]+\.[^@\s]+$"#, options: .regularExpression) != nil
+	}
+
 	func log() {
 		logInfo("Binding user \(email)")
 		if let firstName = firstName {
