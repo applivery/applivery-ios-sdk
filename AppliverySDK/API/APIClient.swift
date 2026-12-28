@@ -34,7 +34,7 @@ final class APIClient: APIClientProtocol {
         }
         
         logInfo("STATUS CODE: \(httpResponse.statusCode)")
-        data.prettyPrintedJSON()
+        logInfo("- RESPONSE: \n \(data.maskedLog)")
         
         switch httpResponse.statusCode {
         case 200...299:
@@ -63,18 +63,6 @@ final class APIClient: APIClientProtocol {
         }
         
         logInfo("STATUS CODE: \(httpResponse.statusCode)")
-        data.prettyPrintedJSON()
-    }
-}
-
-extension Data {
-    func prettyPrintedJSON() {
-        if let jsonObject = try? JSONSerialization.jsonObject(with: self, options: []),
-           let prettyPrintedData = try? JSONSerialization.data(withJSONObject: jsonObject, options: .prettyPrinted),
-           let prettyJSONString = String(data: prettyPrintedData, encoding: .utf8) {
-            logInfo("- RESPONSE: \n \(prettyJSONString)")
-        } else {
-            logInfo(String(data: self, encoding: .utf8) ?? "")
-        }
+        logInfo("- RESPONSE: \n \(data.maskedLog)")
     }
 }

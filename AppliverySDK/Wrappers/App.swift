@@ -91,8 +91,8 @@ class App: AppProtocol {
     }
 
     func openUrl(_ urlString: String) -> Bool {
-        logInfo("Opening \(urlString)")
         guard let url = URL(string: urlString) else { return false }
+        logInfo("Opening \(url.scheme ?? "") URL")
         UIApplication.shared.open(url)
 
         return true
