@@ -104,6 +104,10 @@ final class LoginService: LoginServiceProtocol {
 
     @MainActor
     func bind(user: User) async throws {
+        guard user.hasValidEmail else {
+            logError(NSError.appliveryError("bindUser ignored: the email is empty or invalid"))
+            return
+        }
         do {
             let userData = try await loginRepository.bind(user: user)
             store(accessToken: .init(token: userData.data.bearer), userName: userData.data.member.email)

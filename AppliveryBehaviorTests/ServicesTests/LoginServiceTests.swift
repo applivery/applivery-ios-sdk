@@ -213,4 +213,38 @@ struct LoginServiceTests {
             #expect(downloadService.downloadURLCalled)
         }
     }
+
+    @Test(arguments: ["", " ", "invalid", "user@", "@applivery.com", "user@applivery", "us er@applivery.com"])
+    func testBindInvalidEmailDoesNotCallAPI(email: String) async throws {
+        let loginRepository = LoginRepositoryMock()
+        let sessionPersister = MockSessionPersister()
+        let app = AppMock()
+        let loginService = LoginService(
+            loginRepository: loginRepository,
+            globalConfig: GlobalConfig(),
+            sessionPersister: sessionPersister,
+            app: app,
+            keychain: MockKeychainManager()
+        )
+        try await loginService.bind(user: User(email: email, firstName: nil, lastName: nil, tags: nil))
+        #expect(loginRepository.boundEmails.isEmpty)
+        #expect(!sessionPersister.didSaveUserName)
+        #expect(!app.spyAlertError.called)
+    }
+
+    @Test(arguments: ["user@applivery.com", "user.name+tag@mail.applivery.com"])
+    func testBindValidEmailCallsAPI(email: String) async throws {
+        let loginRepository = LoginRepositoryMock()
+        let sessionPersister = MockSessionPersister()
+        let loginService = LoginService(
+            loginRepository: loginRepository,
+            globalConfig: GlobalConfig(),
+            sessionPersister: sessionPersister,
+            app: AppMock(),
+            keychain: MockKeychainManager()
+        )
+        try await loginService.bind(user: User(email: email, firstName: nil, lastName: nil, tags: nil))
+        #expect(loginRepository.boundEmails == [email])
+        #expect(sessionPersister.didSaveUserName)
+    }
 }

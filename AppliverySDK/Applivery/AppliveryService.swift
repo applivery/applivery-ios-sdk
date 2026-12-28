@@ -164,7 +164,7 @@ import Foundation
      Programatically login a user in Applivery, for example if the app has a custom login and don't want to use Applivery's authentication to track the user in the platform
 
      - Parameters:
-     - email: The user email. **Required**
+     - email: The user email. If it is empty or invalid, an error is logged and no request is sent. **Required**
      - firstName: The first name of the user. **Optional**
      - lastName: The last name of the user. **Optional**
      - tags: A list of tags linked to the user with group / categorize purpose. **Optional**
