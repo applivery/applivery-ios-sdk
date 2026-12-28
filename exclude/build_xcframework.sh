@@ -45,6 +45,7 @@ xcodebuild build \
   -configuration Release \
   MACH_O_TYPE=staticlib \
   "${COMMON_BUILD_SETTINGS[@]}" \
+  ARCHS="arm64 x86_64" \
   -destination "generic/platform=iOS Simulator" \
   -derivedDataPath DerivedData/Simulator
 

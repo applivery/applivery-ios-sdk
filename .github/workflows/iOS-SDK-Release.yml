@@ -42,19 +42,6 @@ jobs:
           echo "Release branch name: $BRANCH_NAME"
           echo "Version: $VERSION"
 
-      - name: Create and Push Version Tag 🚀
-        id: create_tag
-        env:
-              # We use the GITHUB_TOKEN token that is automatically provided.
-              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-            # 2. Get version
-            VERSION_TAG="${{ steps.extract.outputs.release_version }}"
-            echo "Tag created: $VERSION_TAG"
-              
-            git tag -a $VERSION_TAG -m "Release version $VERSION_TAG"
-            git push origin $VERSION_TAG
-       
       - name: ⚙️ Set script permissions
         run: chmod +x exclude/build_xcframework.sh
 
@@ -75,6 +62,19 @@ jobs:
           fi
           echo "$ZIP_FILE"
           echo "zip_path=$ZIP_FILE" >> $GITHUB_OUTPUT
+
+      - name: Create and Push Version Tag 🚀
+        id: create_tag
+        env:
+              # We use the GITHUB_TOKEN token that is automatically provided.
+              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+            # 2. Get version
+            VERSION_TAG="${{ steps.extract.outputs.release_version }}"
+            echo "Tag created: $VERSION_TAG"
+              
+            git tag -a $VERSION_TAG -m "Release version $VERSION_TAG"
+            git push origin $VERSION_TAG
 
       - name: 🚀 Create GitHub Release
         id: create_release
